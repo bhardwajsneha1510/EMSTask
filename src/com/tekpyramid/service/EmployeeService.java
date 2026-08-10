@@ -2,14 +2,17 @@ package com.tekpyramid.service;
 
 import com.tekpyramid.model.Employee;
 
+import java.util.List;
+
 public interface EmployeeService {
 
     boolean isStorageFull();
-
     int getEmployeeCount();
 
+    List<Employee> getAllEmployees();
+
     Employee registerEmployee(
-            String name,
+            String employeeName,
             int age,
             String gender,
             String email,
@@ -18,7 +21,7 @@ public interface EmployeeService {
             String employeeType,
             double salary,
             String joiningDate,
-            String status
+            String employmentStatus
     );
 
     Employee findById(String employeeId);

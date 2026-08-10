@@ -2,6 +2,8 @@ package com.tekpyramid.ui;
 
 import java.util.Scanner;
 
+import com.tekpyramid.exception.AuthenticationFailedException;
+import com.tekpyramid.exception.LoginAttemptsExceededException;
 import com.tekpyramid.service.AuthenticationService;
 import com.tekpyramid.util.ValidationUtil;
 
@@ -25,7 +27,6 @@ public class LoginMenu {
     public boolean show() {
 
         int attempts = 0;
-
         int maxAttempts =
                 authenticationService.getMaxLoginAttempts();
 
@@ -34,8 +35,7 @@ public class LoginMenu {
             System.out.println("\n========== LOGIN ==========");
 
             System.out.print("Username: ");
-            String username =
-                    scanner.nextLine().trim();
+            String username = scanner.nextLine().trim();
 
             System.out.print("Password: ");
             String password =
@@ -54,35 +54,31 @@ public class LoginMenu {
                         "Username and password are mandatory."
                 );
 
-                displayRemainingAttempts(
-                        attempts,
-                        maxAttempts
-                );
-
+                displayRemainingAttempts(attempts, maxAttempts);
                 continue;
             }
 
             // ==========================================
             // AUTHENTICATION
             // ==========================================
+            try {
 
-            boolean authenticated =
-                    authenticationService.authenticate(
-                            username,
-                            password
-                    );
+                boolean authenticated =
+                        authenticationService.authenticate(username, password);
 
-            if (authenticated) {
+                if (authenticated) {
+                    System.out.println("Login successful!");
+                    return true;
+                }
 
-                System.out.println(
-                        "\nLogin successful."
-                );
+            } catch (AuthenticationFailedException e) {
 
-                System.out.println(
-                        "Welcome, " + username + "!"
-                );
+                System.out.println(e.getMessage());
 
-                return true;
+            } catch (LoginAttemptsExceededException e) {
+
+                System.out.println(e.getMessage());
+                return false;
             }
 
             // ==========================================

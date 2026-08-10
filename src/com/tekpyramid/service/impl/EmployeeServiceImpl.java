@@ -2,567 +2,190 @@ package com.tekpyramid.service.impl;
 
 import com.tekpyramid.model.Developer;
 import com.tekpyramid.model.Employee;
-import com.tekpyramid.model.HRExecutive;
-import com.tekpyramid.model.Manager;
-import com.tekpyramid.model.Tester;
 import com.tekpyramid.service.EmployeeService;
-import com.tekpyramid.util.MasterData;
-import com.tekpyramid.util.ValidationUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmployeeServiceImpl implements EmployeeService {
 
-    private static final int MAX_EMPLOYEES = 100;
+    // Collection instead of Array
+    private final List<Employee> employees = new ArrayList<>();
 
-    private final Employee[] employees;
-
-    private int employeeCount;
-    private int nextEmployeeNumber;
-
-    public EmployeeServiceImpl() {
-
-        employees = new Employee[MAX_EMPLOYEES];
-
-        employeeCount = 0;
-        nextEmployeeNumber = 1;
-    }
-
-    // =========================================================
-    // STORAGE
-    // =========================================================
+    private int idCounter = 1;
 
     @Override
     public boolean isStorageFull() {
-
-        return employeeCount >= employees.length;
+        // ArrayList grows dynamically
+        return false;
     }
 
     @Override
     public int getEmployeeCount() {
-
-        return employeeCount;
+        return employees.size();
     }
-
-    // =========================================================
-    // EMPLOYEE ID GENERATION
-    // =========================================================
-
-    private String generateEmployeeId() {
-
-        return String.format(
-                "EMP%03d",
-                nextEmployeeNumber
-        );
-    }
-
-    // =========================================================
-    // REGISTER EMPLOYEE
-    // =========================================================
 
     @Override
-    public Employee registerEmployee(
-            String name,
-            int age,
-            String gender,
-            String email,
-            String mobile,
-            String department,
-            String employeeType,
-            double salary,
-            String joiningDate,
-            String status) {
-
-        if (isStorageFull()) {
-            return null;
-        }
-
-        if (!ValidationUtil.isValidName(name)) {
-            return null;
-        }
-
-        if (!ValidationUtil.isValidAge(age)) {
-            return null;
-        }
-
-        if (!isValidMasterValue(
-                gender,
-                MasterData.GENDERS)) {
-
-            return null;
-        }
-
-        if (!ValidationUtil.isValidEmail(email)) {
-            return null;
-        }
-
-        if (emailExists(email)) {
-            return null;
-        }
-
-        if (!ValidationUtil.isValidMobile(mobile)) {
-            return null;
-        }
-
-        if (mobileExists(mobile)) {
-            return null;
-        }
-
-        if (!isValidMasterValue(
-                department,
-                MasterData.DEPARTMENTS)) {
-
-            return null;
-        }
-
-        if (!isValidMasterValue(
-                employeeType,
-                MasterData.EMPLOYEE_TYPES)) {
-
-            return null;
-        }
-
-        if (!ValidationUtil.isValidSalary(salary)) {
-            return null;
-        }
-
-        if (!ValidationUtil.isValidJoiningDate(joiningDate)) {
-            return null;
-        }
-
-        if (!isValidMasterValue(
-                status,
-                MasterData.STATUSES)) {
-
-            return null;
-        }
-
-        String employeeId =
-                generateEmployeeId();
-
-        Employee employee;
-
-        switch (employeeType) {
-
-            case "Developer":
-
-                employee = new Developer(
-                        employeeId,
-                        name,
-                        age,
-                        gender,
-                        email,
-                        mobile,
-                        department,
-                        salary,
-                        joiningDate,
-                        status
-                );
-
-                break;
-
-            case "Tester":
-
-                employee = new Tester(
-                        employeeId,
-                        name,
-                        age,
-                        gender,
-                        email,
-                        mobile,
-                        department,
-                        salary,
-                        joiningDate,
-                        status
-                );
-
-                break;
-
-            case "HR Executive":
-
-                employee = new HRExecutive(
-                        employeeId,
-                        name,
-                        age,
-                        gender,
-                        email,
-                        mobile,
-                        department,
-                        salary,
-                        joiningDate,
-                        status
-                );
-
-                break;
-
-            case "Manager":
-
-                employee = new Manager(
-                        employeeId,
-                        name,
-                        age,
-                        gender,
-                        email,
-                        mobile,
-                        department,
-                        salary,
-                        joiningDate,
-                        status
-                );
-
-                break;
-
-            default:
-                return null;
-        }
-
-        employees[employeeCount] = employee;
-
-        employeeCount++;
-        nextEmployeeNumber++;
-
-        return employee;
+    public List<Employee> getAllEmployees() {
+        return employees;
     }
 
-    // =========================================================
-    // FIND BY ID
-    // =========================================================
+
+@Override
+public Employee registerEmployee(String employeeName, int age, String gender,
+                                 String email, String mobile,
+                                 String department, String employeeType,
+                                 double salary, String joiningDate,
+                                 String employmentStatus) {
+
+    String employeeId = String.format("EMP%03d", idCounter++);
+
+    Employee employee = new Developer(
+            employeeId,
+            employeeName,
+            age,
+            gender,
+            email,
+            mobile,
+            department,
+            salary,
+            joiningDate,
+            employmentStatus
+    );
+
+    employees.add(employee);
+    return employee;
+}
 
     @Override
     public Employee findById(String employeeId) {
 
-        if (!ValidationUtil.isValidEmployeeId(employeeId)) {
-            return null;
-        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee employee = employees.get(i);
 
-        for (int i = 0; i < employeeCount; i++) {
-
-            if (employees[i]
-                    .getEmployeeId()
-                    .equalsIgnoreCase(employeeId)) {
-
-                return employees[i];
+            if (employee.getEmployeeId().equalsIgnoreCase(employeeId)) {
+                return employee;
             }
         }
 
         return null;
     }
-
-    // =========================================================
-    // FIND BY EMAIL
-    // =========================================================
 
     @Override
     public Employee findByEmail(String email) {
 
-        if (!ValidationUtil.isValidEmail(email)) {
-            return null;
-        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee employee = employees.get(i);
 
-        for (int i = 0; i < employeeCount; i++) {
-
-            if (employees[i]
-                    .getEmail()
-                    .equalsIgnoreCase(email)) {
-
-                return employees[i];
+            if (employee.getEmail().equalsIgnoreCase(email)) {
+                return employee;
             }
         }
 
         return null;
     }
-
-    // =========================================================
-    // FIND BY MOBILE
-    // =========================================================
 
     @Override
     public Employee findByMobile(String mobile) {
 
-        if (!ValidationUtil.isValidMobile(mobile)) {
-            return null;
-        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee employee = employees.get(i);
 
-        for (int i = 0; i < employeeCount; i++) {
-
-            if (employees[i]
-                    .getMobileNumber()
-                    .equals(mobile)) {
-
-                return employees[i];
+            if (employee.getMobileNumber().equals(mobile)) {
+                return employee;
             }
         }
-
         return null;
     }
-
-    // =========================================================
-    // SEARCH BY NAME
-    // =========================================================
 
     @Override
     public boolean searchByName(String name) {
 
-        if (!ValidationUtil.isValidName(name)) {
-            return false;
-        }
-
         boolean found = false;
 
-        for (int i = 0; i < employeeCount; i++) {
+        for (int i = 0; i < employees.size(); i++) {
+            Employee employee = employees.get(i);
 
-            if (employees[i]
-                    .getEmployeeName()
-                    .equalsIgnoreCase(name)) {
-
-                employees[i].displayDetails();
-
+            if (employee.getEmployeeName().equalsIgnoreCase(name)) {
+                System.out.println(employee);
                 found = true;
             }
         }
-
         return found;
     }
 
-    // =========================================================
-    // DUPLICATE EMAIL
-    // =========================================================
-
     @Override
     public boolean emailExists(String email) {
-
-        if (!ValidationUtil.isValidEmail(email)) {
-            return false;
-        }
-
-        for (int i = 0; i < employeeCount; i++) {
-
-            if (employees[i]
-                    .getEmail()
-                    .equalsIgnoreCase(email)) {
-
-                return true;
-            }
-        }
-
-        return false;
+        return findByEmail(email) != null;
     }
-
-    // =========================================================
-    // DUPLICATE MOBILE
-    // =========================================================
 
     @Override
     public boolean mobileExists(String mobile) {
+        return findByMobile(mobile) != null;
+    }
 
-        if (!ValidationUtil.isValidMobile(mobile)) {
-            return false;
+    @Override
+    public boolean updateEmail(Employee employee, String newEmail) {
+
+        if (employee != null) {
+            employee.setEmail(newEmail);
+            return true;
         }
+        return false;
+    }
 
-        for (int i = 0; i < employeeCount; i++) {
+    @Override
+    public boolean updateMobile(Employee employee, String newMobile) {
 
-            if (employees[i]
-                    .getMobileNumber()
-                    .equals(mobile)) {
+        if (employee != null) {
+            employee.setMobileNumber(newMobile);
+            return true;
+        }
+        return false;
+    }
 
-                return true;
-            }
+    @Override
+    public boolean updateDepartment(Employee employee, String newDepartment) {
+
+        if (employee != null) {
+            employee.setDepartment(newDepartment);
+            return true;
         }
 
         return false;
     }
 
-    // =========================================================
-    // UPDATE EMAIL
-    // =========================================================
-
     @Override
-    public boolean updateEmail(
-            Employee employee,
-            String newEmail) {
+    public boolean updateSalary(Employee employee, double newSalary) {
 
-        if (employee == null) {
-            return false;
+        if (employee != null && newSalary > 0) {
+            employee.setSalary(newSalary);
+            return true;
         }
-
-        if (!ValidationUtil.isValidEmail(newEmail)) {
-            return false;
-        }
-
-        Employee existingEmployee =
-                findByEmail(newEmail);
-
-        if (existingEmployee != null
-                && existingEmployee != employee) {
-
-            return false;
-        }
-
-        employee.setEmail(newEmail);
-
-        return true;
+        return false;
     }
 
-    // =========================================================
-    // UPDATE MOBILE
-    // =========================================================
-
     @Override
-    public boolean updateMobile(
-            Employee employee,
-            String newMobile) {
+    public boolean updateStatus(Employee employee, String newStatus) {
 
-        if (employee == null) {
-            return false;
+        if (employee != null) {
+            employee.setEmploymentStatus(newStatus);
+            return true;
         }
-
-        if (!ValidationUtil.isValidMobile(newMobile)) {
-            return false;
-        }
-
-        Employee existingEmployee =
-                findByMobile(newMobile);
-
-        if (existingEmployee != null
-                && existingEmployee != employee) {
-
-            return false;
-        }
-
-        employee.setMobileNumber(newMobile);
-
-        return true;
+        return false;
     }
-
-    // =========================================================
-    // UPDATE DEPARTMENT
-    // =========================================================
-
-    @Override
-    public boolean updateDepartment(
-            Employee employee,
-            String newDepartment) {
-
-        if (employee == null) {
-            return false;
-        }
-
-        if (!isValidMasterValue(
-                newDepartment,
-                MasterData.DEPARTMENTS)) {
-
-            return false;
-        }
-
-        employee.setDepartment(newDepartment);
-
-        return true;
-    }
-
-    // =========================================================
-    // UPDATE SALARY
-    // =========================================================
-
-    @Override
-    public boolean updateSalary(
-            Employee employee,
-            double newSalary) {
-
-        if (employee == null) {
-            return false;
-        }
-
-        if (!ValidationUtil.isValidSalary(newSalary)) {
-            return false;
-        }
-
-        employee.setSalary(newSalary);
-
-        return true;
-    }
-
-    // =========================================================
-    // UPDATE STATUS
-    // =========================================================
-
-    @Override
-    public boolean updateStatus(
-            Employee employee,
-            String newStatus) {
-
-        if (employee == null) {
-            return false;
-        }
-
-        if (!isValidMasterValue(
-                newStatus,
-                MasterData.STATUSES)) {
-
-            return false;
-        }
-
-        employee.setEmploymentStatus(newStatus);
-
-        return true;
-    }
-
-    // =========================================================
-    // REMOVE EMPLOYEE
-    // =========================================================
 
     @Override
     public boolean removeEmployee(String employeeId) {
 
-        if (!ValidationUtil.isValidEmployeeId(employeeId)) {
-            return false;
-        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee employee = employees.get(i);
 
-        for (int i = 0; i < employeeCount; i++) {
-
-            if (employees[i]
-                    .getEmployeeId()
-                    .equalsIgnoreCase(employeeId)) {
-
-                for (int j = i;
-                     j < employeeCount - 1;
-                     j++) {
-
-                    employees[j] =
-                            employees[j + 1];
-                }
-
-                employees[employeeCount - 1] = null;
-
-                employeeCount--;
-
+            if (employee.getEmployeeId().equalsIgnoreCase(employeeId)) {
+                employees.remove(i);
                 return true;
             }
         }
-
-        return false;
-    }
-
-    // =========================================================
-    // MASTER DATA VALIDATION
-    // =========================================================
-
-    private boolean isValidMasterValue(
-            String value,
-            String[] allowedValues) {
-
-        if (ValidationUtil.isBlank(value)) {
-            return false;
-        }
-
-        for (int i = 0;
-             i < allowedValues.length;
-             i++) {
-
-            if (allowedValues[i]
-                    .equalsIgnoreCase(value)) {
-
-                return true;
-            }
-        }
-
         return false;
     }
 }
